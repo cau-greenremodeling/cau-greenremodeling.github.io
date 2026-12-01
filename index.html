@@ -1317,7 +1317,6 @@ const LINKS = {
 //    credit   비교과 크레딧 (비교과만, 숫자) — 이수 안내 > 비교과 영역 표 기준
 //             예) 기술강습회 3 · 전문가 초청 강연 2 · 현장견학 3 · 취업박람회 3 · 해외 전문가 특강 3
 //    req      필수 프로그램이면 true (기술강습회 · 학기 중 표준현장실습)
-//    limit    적립 한도 (선택, 예: "2회")
 //    title    제목
 //    date     "YYYY-MM-DD" (캘린더에 표시)   end  여러 날 행사의 마지막 날 (선택)
 //    time     "13:00 ~ 15:00" (선택)          place  장소 (선택)
@@ -1334,7 +1333,7 @@ const POSTS = [
   {
     id: "2026-12-04-gr-job-fair",
     tag: "비교과", cat: "취·창업", type: "취업박람회",
-    credit: 3, limit: "2회",
+    credit: 3,
     title: "2026 녹색건축한마당 그린리모델링 취업박람회",
     date: "2026-12-04", time: "10:00 ~ 17:00", place: "서울드래곤시티 한라홀3",
     apply: "① 녹색건축한마당 홈페이지에서 사전신청 (입장 시 명찰·리플렛·경품추첨권 제공)\n② 레인보우시스템 비교과 프로그램에서 \"그린리모델링\" 검색 후 해당 건 신청",
@@ -1348,7 +1347,7 @@ const POSTS = [
   {
     id: "2026-12-02-sketchup-pv",
     tag: "비교과", cat: "실무역량", type: "기술강습회",
-    credit: 3, req: true, limit: "2회",
+    credit: 3, req: true,
     title: "그린리모델링 기술강습회: 스케치업 모델링을 통한 건물 태양광 산출량 예측",
     date: "2026-12-02", time: "15:00 ~ 18:00", place: "208관 4층 CAD실",
     speaker: "백승효 (목원대학교 건축학부 교수)",
@@ -1360,7 +1359,7 @@ const POSTS = [
   {
     id: "2026-11-23-green-building",
     tag: "비교과", cat: "실무역량", type: "전문가 초청 강연",
-    credit: 2, limit: "3회",
+    credit: 2,
     title: "그린리모델링 전문가 초청 강연: 지속가능한 환경, 녹색건축 - 친환경건축의 동향 및 실무사례",
     date: "2026-11-23", time: "13:00 ~ 15:00", place: "310관 B501호",
     speaker: "원종연 ((주)네드 대표이사)",
@@ -1371,7 +1370,7 @@ const POSTS = [
   {
     id: "2026-10-01-haeahn-visit",
     tag: "비교과", cat: "현장실습", type: "현장견학",
-    credit: 3, limit: "2회",
+    credit: 3,
     title: "지속가능한 도시재생·도시정비형 재개발 설계사무소 탐방",
     date: "2026-10-01", time: "13:00 ~ 17:30 (집결·이동 포함)",
     place: "해안건축 (서울 강남구 봉은사로 236) · 제2공학관(208관) 앞 집결",
@@ -1621,7 +1620,7 @@ const ACADEMIC = `
   // 비교과 크레딧 표시 (필수 프로그램은 앰버색)
   const crN = p=>p.tag==='비교과' && +p.credit>0 ? +p.credit : 0;
   const crPill = p=>crN(p) ? `<span class="cr${p.req?' req':''}">${crN(p)}크레딧${p.req?' · 필수':''}</span>` : '';
-  const crFull = p=>crN(p) ? `${crN(p)}크레딧`+((p.req||p.limit)?` (${[p.req&&'필수 프로그램', p.limit&&'적립 한도 '+p.limit].filter(Boolean).join(' · ')})`:'') : '';
+  const crFull = p=>crN(p) ? `${crN(p)}크레딧${p.req?' (필수 프로그램)':''}` : '';
 
   // ---------- 소식 DB ----------
   const today = new Date(), tk = dayKey(today);
@@ -1666,7 +1665,7 @@ const ACADEMIC = `
       if(pid && postIds.has(pid)) return null;               // 공지가 올라오면 공지 글로 대체
       const tbd = !a.d, st = new Date(a.y,a.m,tbd?1:a.d), b = !tbd && parseD(x.end);
       const en = tbd ? new Date(a.y,a.m+1,0) : (b&&b.d ? new Date(b.y,b.m,b.d) : st);
-      return { title:x.title||'', tag:x.tag||'비교과', cat:x.cat||'', type:x.type||'', credit:x.credit, req:x.req, limit:x.limit, time:x.time||'', place:x.place||'', note:x.note||'',
+      return { title:x.title||'', tag:x.tag||'비교과', cat:x.cat||'', type:x.type||'', credit:x.credit, req:x.req, time:x.time||'', place:x.place||'', note:x.note||'',
                st, en:en<st?st:en, sk:dayKey(st), ek:dayKey(en<st?st:en), tbd, href:'', photos:[] };
     }).filter(Boolean),
     ...(typeof ACADEMIC!=='undefined'?ACADEMIC:'').split('\n').map(line=>{
