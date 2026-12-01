@@ -596,6 +596,9 @@ body.lb-open{overflow:hidden}
 .tag.tg-etc{background:#ECEBE8;color:#55524C}
 .st{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:var(--r-pill);font-size:11.5px;font-weight:700;background:var(--amber-50);color:#8A6212;border:1px solid #E8D3A6;vertical-align:2px}
 .st.done{background:#FDECEC;color:#B3261E;border-color:#F3C2C2}
+.cr{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:var(--r-pill);font-size:11.5px;font-weight:700;background:var(--green-100);color:var(--green-900);border:1px solid #BFDCCB;vertical-align:2px;white-space:nowrap}
+.cr.req{background:var(--amber);color:#fff;border-color:var(--amber)}
+.post-head .cr{margin-left:8px;font-size:12.5px;padding:2px 10px;vertical-align:1px}
 .news-filter{display:flex;flex-wrap:wrap;gap:6px;margin:-12px 0 16px;align-items:center}
 .nf-sep{width:1px;height:22px;background:var(--line);margin:0 6px}
 .chip.nf-bg{border-color:#BFDCCB;color:var(--green-900)}
@@ -1311,6 +1314,10 @@ const LINKS = {
 //    tag      "비교과" | "교과" | "기타"
 //    cat      비교과 유형 (비교과만): "공모·경진대회" | "실무역량" | "국제교류" | "현장실습" | "취·창업" | "학술·연구"
 //    type     세부 분류 (선택, 예: 현장견학 · 전문가 초청 강연 · 기술강습회)
+//    credit   비교과 크레딧 (비교과만, 숫자) — 이수 안내 > 비교과 영역 표 기준
+//             예) 기술강습회 3 · 전문가 초청 강연 2 · 현장견학 3 · 취업박람회 3 · 해외 전문가 특강 3
+//    req      필수 프로그램이면 true (기술강습회 · 학기 중 표준현장실습)
+//    limit    적립 한도 (선택, 예: "2회")
 //    title    제목
 //    date     "YYYY-MM-DD" (캘린더에 표시)   end  여러 날 행사의 마지막 날 (선택)
 //    time     "13:00 ~ 15:00" (선택)          place  장소 (선택)
@@ -1327,6 +1334,7 @@ const POSTS = [
   {
     id: "2026-12-04-gr-job-fair",
     tag: "비교과", cat: "취·창업", type: "취업박람회",
+    credit: 3, limit: "2회",
     title: "2026 녹색건축한마당 그린리모델링 취업박람회",
     date: "2026-12-04", time: "10:00 ~ 17:00", place: "서울드래곤시티 한라홀3",
     apply: "① 녹색건축한마당 홈페이지에서 사전신청 (입장 시 명찰·리플렛·경품추첨권 제공)\n② 레인보우시스템 비교과 프로그램에서 \"그린리모델링\" 검색 후 해당 건 신청",
@@ -1340,6 +1348,7 @@ const POSTS = [
   {
     id: "2026-12-02-sketchup-pv",
     tag: "비교과", cat: "실무역량", type: "기술강습회",
+    credit: 3, req: true, limit: "2회",
     title: "그린리모델링 기술강습회: 스케치업 모델링을 통한 건물 태양광 산출량 예측",
     date: "2026-12-02", time: "15:00 ~ 18:00", place: "208관 4층 CAD실",
     speaker: "백승효 (목원대학교 건축학부 교수)",
@@ -1351,6 +1360,7 @@ const POSTS = [
   {
     id: "2026-11-23-green-building",
     tag: "비교과", cat: "실무역량", type: "전문가 초청 강연",
+    credit: 2, limit: "3회",
     title: "그린리모델링 전문가 초청 강연: 지속가능한 환경, 녹색건축 - 친환경건축의 동향 및 실무사례",
     date: "2026-11-23", time: "13:00 ~ 15:00", place: "310관 B501호",
     speaker: "원종연 ((주)네드 대표이사)",
@@ -1361,6 +1371,7 @@ const POSTS = [
   {
     id: "2026-10-01-haeahn-visit",
     tag: "비교과", cat: "현장실습", type: "현장견학",
+    credit: 3, limit: "2회",
     title: "지속가능한 도시재생·도시정비형 재개발 설계사무소 탐방",
     date: "2026-10-01", time: "13:00 ~ 17:30 (집결·이동 포함)",
     place: "해안건축 (서울 강남구 봉은사로 236) · 제2공학관(208관) 앞 집결",
@@ -1378,6 +1389,7 @@ const POSTS = [
 //    end      여러 날 일정의 마지막 날 (선택)
 //    tag      "비교과" | "교과" | "기타"  (비우면 "비교과")
 //    cat      비교과 유형 (비교과만, 소식과 같은 6개)
+//    credit · req   (선택) 크레딧 · 필수 프로그램 여부 (소식과 같은 방식)
 //    time · place · note   (선택) 시간 · 장소 · 짧은 메모
 //    post     (선택) 나중에 공지를 올렸다면 그 소식의 id — 적어 두면 이 줄 대신 공지 글이 표시됩니다
 const SCHEDULE = [
@@ -1606,6 +1618,10 @@ const ACADEMIC = `
   }
   const tagCls = t=>({'교과':' tg-cur','기타':' tg-etc','학사':' tg-acad'}[t]||'');
   const tagTxt = (p,full)=>p.tag==='비교과'&&p.cat ? (full?'비교과 · ':'')+p.cat : p.tag;
+  // 비교과 크레딧 표시 (필수 프로그램은 앰버색)
+  const crN = p=>p.tag==='비교과' && +p.credit>0 ? +p.credit : 0;
+  const crPill = p=>crN(p) ? `<span class="cr${p.req?' req':''}">${crN(p)}크레딧${p.req?' · 필수':''}</span>` : '';
+  const crFull = p=>crN(p) ? `${crN(p)}크레딧`+((p.req||p.limit)?` (${[p.req&&'필수 프로그램', p.limit&&'적립 한도 '+p.limit].filter(Boolean).join(' · ')})`:'') : '';
 
   // ---------- 소식 DB ----------
   const today = new Date(), tk = dayKey(today);
@@ -1620,7 +1636,7 @@ const ACADEMIC = `
   function item(p){
     const meta = [when(p), p.time, p.place].filter(Boolean).map(esc).join(' · ');
     const d = p.st ? dateBox(p.st) : '<span class="d none"><b>공지</b></span>';
-    return `<li><a href="#post/${p.id}">${d}<span class="tag${tagCls(p.tag)}">${esc(tagTxt(p))}</span><span class="t">${esc(p.title)}${badge(p)}</span><span class="m">${meta}</span></a></li>`;
+    return `<li><a href="#post/${p.id}">${d}<span class="tag${tagCls(p.tag)}">${esc(tagTxt(p))}</span><span class="t">${esc(p.title)}${crPill(p)}${badge(p)}</span><span class="m">${meta}</span></a></li>`;
   }
   const empty = '<li><div><span class="d none"><b>공지</b></span><span class="tag">안내</span><span class="t">새 소식이 곧 올라옵니다.</span></div></li>';
   let filter = '';
@@ -1650,7 +1666,7 @@ const ACADEMIC = `
       if(pid && postIds.has(pid)) return null;               // 공지가 올라오면 공지 글로 대체
       const tbd = !a.d, st = new Date(a.y,a.m,tbd?1:a.d), b = !tbd && parseD(x.end);
       const en = tbd ? new Date(a.y,a.m+1,0) : (b&&b.d ? new Date(b.y,b.m,b.d) : st);
-      return { title:x.title||'', tag:x.tag||'비교과', cat:x.cat||'', type:x.type||'', time:x.time||'', place:x.place||'', note:x.note||'',
+      return { title:x.title||'', tag:x.tag||'비교과', cat:x.cat||'', type:x.type||'', credit:x.credit, req:x.req, limit:x.limit, time:x.time||'', place:x.place||'', note:x.note||'',
                st, en:en<st?st:en, sk:dayKey(st), ek:dayKey(en<st?st:en), tbd, href:'', photos:[] };
     }).filter(Boolean),
     ...(typeof ACADEMIC!=='undefined'?ACADEMIC:'').split('\n').map(line=>{
@@ -1674,7 +1690,7 @@ const ACADEMIC = `
   const md = x=>`${x.getFullYear()!==sy?x.getFullYear()+'.':''}${pad(x.getMonth()+1)}.${pad(x.getDate())}(${DOW[x.getDay()]})`;
   const evDate = e=>e.tbd ? `${e.st.getMonth()+1}월 중 <span class="small">(날짜 미정)</span>` : md(e.st)+(e.ek!==e.sk?' ~ '+md(e.en):'');
   const evBadge = e=>e.acad ? '' : e.tbd ? (e.sk>tk?'<span class="st">예정</span>':e.ek<tk?'<span class="st done">완료</span>':'') : badge(e);
-  const evTitle = e=>`<span class="tag${e.hol?' tg-hol':tagCls(e.tag)}">${e.hol?'휴일':esc(tagTxt(e))}</span>${e.href?`<a href="${e.href}">${esc(e.title)}</a>`:esc(e.title)}${evBadge(e)}`;
+  const evTitle = e=>`<span class="tag${e.hol?' tg-hol':tagCls(e.tag)}">${e.hol?'휴일':esc(tagTxt(e))}</span>${e.href?`<a href="${e.href}">${esc(e.title)}</a>`:esc(e.title)}${crPill(e)}${evBadge(e)}`;
   const evMeta = e=>[e.type,e.time,e.place,e.note].filter(Boolean).map(esc).join(' · ');
   const rowY = e=>{ const m=evMeta(e); return `<li data-e="${e.i}"${e.acad?` class="ac${e.hol?' ho':''}"`:''}><div class="tt">${evTitle(e)}</div><span class="dt">${calIco}${evDate(e)}</span>${m?`<span class="mm">${m}</span>`:''}</li>`; };
 
@@ -1789,9 +1805,9 @@ const ACADEMIC = `
     if(!p){ v.innerHTML = '<div class="embed"><div class="embed-empty">해당 소식을 찾을 수 없습니다.</div></div><div class="post-nav"><a class="btn btn-line" href="#news/notice">← 소식 목록</a></div>'; return null; }
     curPhotos = p.photos; curTitle = p.title; const poster = String(p.poster||'').trim();
     const url = safeUrl(p.url), url2 = safeUrl(p.url2), newer = P[i-1], older = P[i+1];
-    const rows = [['날짜',when(p)],['시간',p.time],['장소',p.place],['강사',p.speaker],['신청',p.apply]].filter(r=>r[1]);
+    const rows = [['날짜',when(p)],['시간',p.time],['장소',p.place],['크레딧',crFull(p)],['강사',p.speaker],['신청',p.apply]].filter(r=>r[1]);
     v.innerHTML = `
-      <div class="post-head"><span class="tag${tagCls(p.tag)}">${esc(tagTxt(p,1))}</span>${p.type?`<span class="type">${esc(p.type)}</span>`:''}${badge(p)}<h2>${esc(p.title)}</h2></div>
+      <div class="post-head"><span class="tag${tagCls(p.tag)}">${esc(tagTxt(p,1))}</span>${p.type?`<span class="type">${esc(p.type)}</span>`:''}${crPill(p)}${badge(p)}<h2>${esc(p.title)}</h2></div>
       ${rows.length?`<dl class="post-info">${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1]).replace(/\n/g,'<br>')}</dd>`).join('')}</dl>`:''}
       <div class="post-body${poster?' has-poster':''}"><div>
       ${p.summary?`<h3 class="h-sub" style="margin-bottom:10px">${esc(p.label||'내용')}</h3><div class="post-sum">${fmtBody(p.summary)}</div>`:''}
